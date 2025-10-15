@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AzureAuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth0UserController;
 
@@ -24,4 +25,15 @@ Route::post('/auth/token',   [AuthController::class, 'clientCredentials']);
 Route::post('/auth/refresh', [AuthController::class, 'refresh']);
 Route::post('/auth/logout',  [AuthController::class, 'logout']);
 
+Route::get('/is-alive', function () {
+    return response()->json(['message' => 'is alive']);
+});
+
 Route::middleware('auth.jwt')->get('/me', [AuthController::class, 'me']);
+
+// Rutas para autenticación con Azure
+Route::prefix('auth/azure')->middleware(['web'])->group(function () {
+    Route::get('/', [AzureAuthController::class, 'redirectToAzure'])->name('auth.azure.login');  // Iniciar sesión con Azure
+    Route::get('/callback', [AzureAuthController::class, 'handleAzureCallback']); // Callback después del login
+    Route::get('/logout', [AzureAuthController::class, 'logout'])->name('auth.azure.logout');   // Cerrar sesión
+});
